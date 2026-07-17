@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { HiSparkles, HiOutlineXMark, HiOutlineExclamationTriangle } from 'react-icons/hi2';
 import LoadingSpinner from '../../components/LoadingSpinner/LoadingSpinner';
+import InvestigationCard from '../../components/InvestigationCard/InvestigationCard';
 import { useAISearch } from '../../hooks/useAISearch';
+import { useInvestigation } from '../../hooks/useInvestigation';
 import './AIHunt.css';
 
 export default function AIHunt() {
@@ -15,17 +17,21 @@ export default function AIHunt() {
     resetAISearch,
   } = useAISearch();
 
+  const investigation = useInvestigation();
+
   const [query, setQuery] = useState('');
   const [sortConfig, setSortConfig] = useState({ key: 'timestamp', direction: 'desc' });
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    investigation.reset();
     performAISearch(query);
   };
 
   const handleReset = () => {
     setQuery('');
     resetAISearch();
+    investigation.reset();
   };
 
   const handleSort = (key) => {
@@ -142,14 +148,14 @@ export default function AIHunt() {
                 <tbody>
                   {sortedResults.map((event, idx) => (
                     <tr key={idx}>
-                      <td>{event.timestamp || '—'}</td>
-                      <td>{event.computer || '—'}</td>
-                      <td>{event.username || '—'}</td>
-                      <td>{event.provider || '—'}</td>
-                      <td>{event.event_id || '—'}</td>
-                      <td>{event.process_name || '—'}</td>
-                      <td>{event.parent_process || '—'}</td>
-                      <td className="cmdline-cell" title={event.command_line}>{event.command_line || '—'}</td>
+                      <td>{event.timestamp || '\u2014'}</td>
+                      <td>{event.computer || '\u2014'}</td>
+                      <td>{event.username || '\u2014'}</td>
+                      <td>{event.provider || '\u2014'}</td>
+                      <td>{event.event_id || '\u2014'}</td>
+                      <td>{event.process_name || '\u2014'}</td>
+                      <td>{event.parent_process || '\u2014'}</td>
+                      <td className="cmdline-cell" title={event.command_line}>{event.command_line || '\u2014'}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -159,6 +165,19 @@ export default function AIHunt() {
             <div className="empty-state">
               <p>No events matched your query.</p>
             </div>
+          )}
+
+          {/* AI Investigation Summary — shown after results are loaded */}
+          {sortedResults.length > 0 && (
+            <InvestigationCard
+              events={results}
+              summary={investigation.summary}
+              riskLevel={investigation.riskLevel}
+              loading={investigation.loading}
+              error={investigation.error}
+              onInvestigate={investigation.investigate}
+              onReset={investigation.reset}
+            />
           )}
         </div>
       )}

@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { HiMagnifyingGlass, HiOutlineXMark, HiOutlineExclamationTriangle } from 'react-icons/hi2';
 import LoadingSpinner from '../../components/LoadingSpinner/LoadingSpinner';
+import InvestigationCard from '../../components/InvestigationCard/InvestigationCard';
 import { useSearch } from '../../hooks/useSearch';
+import { useInvestigation } from '../../hooks/useInvestigation';
 import './ThreatHunt.css';
 
 export default function ThreatHunt() {
@@ -14,6 +16,8 @@ export default function ThreatHunt() {
     performSearch,
     resetSearch
   } = useSearch();
+
+  const investigation = useInvestigation();
 
   // Search form state
   const [filters, setFilters] = useState({
@@ -36,6 +40,7 @@ export default function ThreatHunt() {
 
   const handleSearch = (e) => {
     e.preventDefault();
+    investigation.reset();
     performSearch(filters);
   };
 
@@ -50,6 +55,7 @@ export default function ThreatHunt() {
       to: ''
     });
     resetSearch();
+    investigation.reset();
   };
 
   const handleSort = (key) => {
@@ -177,6 +183,19 @@ export default function ThreatHunt() {
             <div className="empty-state">
               <p>No results found matching the selected filters.</p>
             </div>
+          )}
+
+          {/* AI Investigation Summary */}
+          {sortedResults.length > 0 && (
+            <InvestigationCard
+              events={results}
+              summary={investigation.summary}
+              riskLevel={investigation.riskLevel}
+              loading={investigation.loading}
+              error={investigation.error}
+              onInvestigate={investigation.investigate}
+              onReset={investigation.reset}
+            />
           )}
         </div>
       )}
