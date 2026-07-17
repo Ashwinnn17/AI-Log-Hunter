@@ -1,0 +1,80 @@
+[
+  {
+    "EventID": 4688,
+    "TimeCreated": "2026-07-04T14:23:01.123Z",
+    "Computer": "WORKSTATION-01",
+    "Provider": "Microsoft-Windows-Security-Auditing",
+    "EventData": {
+      "SubjectUserName": "admin",
+      "NewProcessName": "C:\\Windows\\System32\\cmd.exe",
+      "CommandLine": "cmd.exe /c whoami",
+      "ProcessId": "0x1234",
+      "ParentProcessName": "C:\\Windows\\explorer.exe"
+    }
+  },
+  {
+    "EventID": 4624,
+    "TimeCreated": "2026-07-04T14:22:55.456Z",
+    "Computer": "WORKSTATION-01",
+    "Provider": "Microsoft-Windows-Security-Auditing",
+    "EventData": {
+      "TargetUserName": "admin",
+      "IpAddress": "192.168.1.100"
+    }
+  },
+  {
+    "EventID": 4625,
+    "TimeCreated": "2026-07-04T14:21:30.789Z",
+    "Computer": "DC-SERVER-02",
+    "Provider": "Microsoft-Windows-Security-Auditing",
+    "EventData": {
+      "TargetUserName": "sa_backup",
+      "IpAddress": "10.0.0.55"
+    }
+  },
+  {
+    "EventID": 4688,
+    "TimeCreated": "2026-07-04T14:20:12.321Z",
+    "Computer": "WORKSTATION-03",
+    "Provider": "Microsoft-Windows-Security-Auditing",
+    "EventData": {
+      "SubjectUserName": "jdoe",
+      "NewProcessName": "C:\\Windows\\System32\\powershell.exe",
+      "CommandLine": "powershell.exe -ep bypass -file C:\\temp\\script.ps1",
+      "ProcessId": "0x5678",
+      "ParentProcessName": "C:\\Windows\\System32\\cmd.exe"
+    }
+  },
+  {
+    "EventID": 4672,
+    "TimeCreated": "2026-07-04T14:19:05.654Z",
+    "Computer": "DC-SERVER-02",
+    "Provider": "Microsoft-Windows-Security-Auditing",
+    "EventData": {
+      "SubjectUserName": "SYSTEM"
+    }
+  },
+  {
+    "EventID": 4688,
+    "TimeCreated": "2026-07-04T14:18:00.987Z",
+    "Computer": "WORKSTATION-01",
+    "Provider": "Microsoft-Windows-Security-Auditing",
+    "EventData": {
+      "SubjectUserName": "admin",
+      "NewProcessName": "C:\\Users\\admin\\Downloads\\mimikatz.exe",
+      "CommandLine": "mimikatz.exe privilege::debug sekurlsa::logonpasswords",
+      "ProcessId": "0x9ABC",
+      "ParentProcessName": "C:\\Windows\\System32\\cmd.exe"
+    }
+  },
+  {
+    "EventID": 4697,
+    "TimeCreated": "2026-07-04T14:17:30.111Z",
+    "Computer": "DC-SERVER-02",
+    "Provider": "Microsoft-Windows-Security-Auditing",
+    "EventData": {
+      "SubjectUserName": "SYSTEM",
+      "NewProcessName": "C:\\Windows\\System32\\svchost.exe"
+    }
+  }
+]

@@ -1,0 +1,47 @@
+/* Analytics Page Styles */
+.analytics-page {
+  animation: fadeIn 0.3s ease forwards;
+}
+
+.analytics-page h1 {
+  margin-bottom: var(--space-2);
+}
+
+.analytics-page-subtitle {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  margin-bottom: var(--space-6);
+}
+
+.analytics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+  gap: var(--space-6);
+}
+
+@media (max-width: 520px) {
+  .analytics-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Custom tooltip for Recharts */
+.custom-tooltip {
+  background: var(--color-panel);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+  box-shadow: var(--shadow-lg);
+}
+
+.custom-tooltip-label {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text);
+  margin-bottom: var(--space-1);
+}
+
+.custom-tooltip-value {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}

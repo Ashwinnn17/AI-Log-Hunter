@@ -1,0 +1,66 @@
+[
+  {
+    "EventID": 1,
+    "UtcTime": "2026-07-04T14:30:01.000Z",
+    "Computer": "ENDPOINT-05",
+    "Provider": "Microsoft-Windows-Sysmon",
+    "EventData": {
+      "User": "CORP\\analyst",
+      "Image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+      "CommandLine": "powershell.exe -nop -w hidden -enc SQBFAFg...",
+      "ProcessId": "3412",
+      "ParentImage": "C:\\Windows\\System32\\cmd.exe",
+      "ParentProcessId": "2048",
+      "Hashes": "SHA256=abc123def456..."
+    }
+  },
+  {
+    "EventID": 3,
+    "UtcTime": "2026-07-04T14:30:05.000Z",
+    "Computer": "ENDPOINT-05",
+    "Provider": "Microsoft-Windows-Sysmon",
+    "EventData": {
+      "User": "CORP\\analyst",
+      "Image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+      "SourceIp": "192.168.1.50",
+      "DestinationIp": "203.0.113.42",
+      "ProcessId": "3412"
+    }
+  },
+  {
+    "EventID": 22,
+    "UtcTime": "2026-07-04T14:30:10.000Z",
+    "Computer": "ENDPOINT-05",
+    "Provider": "Microsoft-Windows-Sysmon",
+    "EventData": {
+      "User": "CORP\\analyst",
+      "Image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+      "QueryName": "evil-c2-server.com",
+      "ProcessId": "3412"
+    }
+  },
+  {
+    "EventID": 11,
+    "UtcTime": "2026-07-04T14:30:15.000Z",
+    "Computer": "ENDPOINT-05",
+    "Provider": "Microsoft-Windows-Sysmon",
+    "EventData": {
+      "User": "CORP\\analyst",
+      "Image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+      "TargetFilename": "C:\\Users\\analyst\\AppData\\Local\\Temp\\payload.exe",
+      "ProcessId": "3412"
+    }
+  },
+  {
+    "EventID": 13,
+    "UtcTime": "2026-07-04T14:30:20.000Z",
+    "Computer": "ENDPOINT-05",
+    "Provider": "Microsoft-Windows-Sysmon",
+    "EventData": {
+      "User": "CORP\\analyst",
+      "Image": "C:\\Users\\analyst\\AppData\\Local\\Temp\\payload.exe",
+      "TargetObject": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run\\Updater",
+      "ProcessId": "4567"
+    }
+  }
+]

@@ -1,0 +1,33 @@
+"""
+API Router configuration.
+Centralizes all API routes into a single APIRouter.
+"""
+from fastapi import APIRouter
+from app.config.settings import settings
+from app.api.upload import router as upload_router
+from app.api.search import router as search_router
+from app.api.ai import router as ai_router
+
+# Main API router
+api_router = APIRouter()
+
+# Include feature routers
+api_router.include_router(upload_router)
+api_router.include_router(search_router, tags=["Search"])
+api_router.include_router(ai_router, tags=["AI Search"])
+
+
+@api_router.get("/health", tags=["Health"])
+async def health_check():
+    """
+    Health check endpoint to verify the API is running.
+
+    Returns:
+        dict: A dictionary containing status, service name, and version.
+    """
+    return {
+        "status": "healthy",
+        "service": settings.PROJECT_NAME,
+        "version": settings.VERSION
+    }
+
