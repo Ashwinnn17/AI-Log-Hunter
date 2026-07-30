@@ -2,8 +2,10 @@ import { useState } from 'react';
 import { HiSparkles, HiOutlineXMark, HiOutlineExclamationTriangle } from 'react-icons/hi2';
 import LoadingSpinner from '../../components/LoadingSpinner/LoadingSpinner';
 import InvestigationCard from '../../components/InvestigationCard/InvestigationCard';
+import MITREPanel from '../../components/MITREPanel/MITREPanel';
 import { useAISearch } from '../../hooks/useAISearch';
 import { useInvestigation } from '../../hooks/useInvestigation';
+import { useMitre } from '../../hooks/useMitre';
 import './AIHunt.css';
 
 export default function AIHunt() {
@@ -18,6 +20,7 @@ export default function AIHunt() {
   } = useAISearch();
 
   const investigation = useInvestigation();
+  const mitre = useMitre();
 
   const [query, setQuery] = useState('');
   const [sortConfig, setSortConfig] = useState({ key: 'timestamp', direction: 'desc' });
@@ -25,6 +28,7 @@ export default function AIHunt() {
   const handleSubmit = (e) => {
     e.preventDefault();
     investigation.reset();
+    mitre.reset();
     performAISearch(query);
   };
 
@@ -32,6 +36,7 @@ export default function AIHunt() {
     setQuery('');
     resetAISearch();
     investigation.reset();
+    mitre.reset();
   };
 
   const handleSort = (key) => {
@@ -177,6 +182,19 @@ export default function AIHunt() {
               error={investigation.error}
               onInvestigate={investigation.investigate}
               onReset={investigation.reset}
+            />
+          )}
+
+          {/* MITRE ATT&CK Mapping — shown after results are loaded */}
+          {sortedResults.length > 0 && (
+            <MITREPanel
+              events={results}
+              techniques={mitre.techniques}
+              loading={mitre.loading}
+              error={mitre.error}
+              mapped={mitre.mapped}
+              onMap={mitre.mapToMitre}
+              onReset={mitre.reset}
             />
           )}
         </div>

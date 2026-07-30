@@ -2,8 +2,10 @@ import { useState } from 'react';
 import { HiMagnifyingGlass, HiOutlineXMark, HiOutlineExclamationTriangle } from 'react-icons/hi2';
 import LoadingSpinner from '../../components/LoadingSpinner/LoadingSpinner';
 import InvestigationCard from '../../components/InvestigationCard/InvestigationCard';
+import MITREPanel from '../../components/MITREPanel/MITREPanel';
 import { useSearch } from '../../hooks/useSearch';
 import { useInvestigation } from '../../hooks/useInvestigation';
+import { useMitre } from '../../hooks/useMitre';
 import './ThreatHunt.css';
 
 export default function ThreatHunt() {
@@ -18,6 +20,7 @@ export default function ThreatHunt() {
   } = useSearch();
 
   const investigation = useInvestigation();
+  const mitre = useMitre();
 
   // Search form state
   const [filters, setFilters] = useState({
@@ -41,6 +44,7 @@ export default function ThreatHunt() {
   const handleSearch = (e) => {
     e.preventDefault();
     investigation.reset();
+    mitre.reset();
     performSearch(filters);
   };
 
@@ -56,6 +60,7 @@ export default function ThreatHunt() {
     });
     resetSearch();
     investigation.reset();
+    mitre.reset();
   };
 
   const handleSort = (key) => {
@@ -195,6 +200,19 @@ export default function ThreatHunt() {
               error={investigation.error}
               onInvestigate={investigation.investigate}
               onReset={investigation.reset}
+            />
+          )}
+
+          {/* MITRE ATT&CK Mapping */}
+          {sortedResults.length > 0 && (
+            <MITREPanel
+              events={results}
+              techniques={mitre.techniques}
+              loading={mitre.loading}
+              error={mitre.error}
+              mapped={mitre.mapped}
+              onMap={mitre.mapToMitre}
+              onReset={mitre.reset}
             />
           )}
         </div>

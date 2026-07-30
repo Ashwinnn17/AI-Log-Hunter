@@ -8,6 +8,7 @@ from app.api.upload import router as upload_router
 from app.api.search import router as search_router
 from app.api.ai import router as ai_router
 from app.api.investigation import router as investigation_router
+from app.api.mitre import router as mitre_router
 
 # Main API router
 api_router = APIRouter()
@@ -17,6 +18,7 @@ api_router.include_router(upload_router)
 api_router.include_router(search_router, tags=["Search"])
 api_router.include_router(ai_router, tags=["AI Search"])
 api_router.include_router(investigation_router, tags=["AI Investigation"])
+api_router.include_router(mitre_router, tags=["MITRE ATT&CK"])
 
 
 @api_router.get("/health", tags=["Health"])
