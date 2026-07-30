@@ -3,9 +3,11 @@ import { HiSparkles, HiOutlineXMark, HiOutlineExclamationTriangle } from 'react-
 import LoadingSpinner from '../../components/LoadingSpinner/LoadingSpinner';
 import InvestigationCard from '../../components/InvestigationCard/InvestigationCard';
 import MITREPanel from '../../components/MITREPanel/MITREPanel';
+import IOCPanel from '../../components/IOCPanel/IOCPanel';
 import { useAISearch } from '../../hooks/useAISearch';
 import { useInvestigation } from '../../hooks/useInvestigation';
 import { useMitre } from '../../hooks/useMitre';
+import { useIOC } from '../../hooks/useIOC';
 import './AIHunt.css';
 
 export default function AIHunt() {
@@ -21,6 +23,7 @@ export default function AIHunt() {
 
   const investigation = useInvestigation();
   const mitre = useMitre();
+  const ioc = useIOC();
 
   const [query, setQuery] = useState('');
   const [sortConfig, setSortConfig] = useState({ key: 'timestamp', direction: 'desc' });
@@ -29,6 +32,7 @@ export default function AIHunt() {
     e.preventDefault();
     investigation.reset();
     mitre.reset();
+    ioc.reset();
     performAISearch(query);
   };
 
@@ -37,6 +41,7 @@ export default function AIHunt() {
     resetAISearch();
     investigation.reset();
     mitre.reset();
+    ioc.reset();
   };
 
   const handleSort = (key) => {
@@ -195,6 +200,19 @@ export default function AIHunt() {
               mapped={mitre.mapped}
               onMap={mitre.mapToMitre}
               onReset={mitre.reset}
+            />
+          )}
+
+          {/* IOC Extraction — shown after results are loaded */}
+          {sortedResults.length > 0 && (
+            <IOCPanel
+              events={results}
+              iocs={ioc.iocs}
+              loading={ioc.loading}
+              error={ioc.error}
+              extracted={ioc.extracted}
+              onExtract={ioc.extractFromEvents}
+              onReset={ioc.reset}
             />
           )}
         </div>

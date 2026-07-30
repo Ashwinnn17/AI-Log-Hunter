@@ -1,0 +1,220 @@
+.ioc-panel {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  padding: 1.5rem;
+  margin-top: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+/* Header */
+.ioc-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.ioc-panel-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.ioc-panel-title svg {
+  color: #10B981;
+  font-size: 1.15rem;
+}
+
+.ioc-panel-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+/* Buttons */
+.btn-ioc-extract {
+  background: #065F46;
+  color: #fff;
+  border: 1px solid #059669;
+  padding: 0.6rem 1.25rem;
+  border-radius: 6px;
+  font-weight: 500;
+  font-size: 0.9rem;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.2s;
+}
+
+.btn-ioc-extract:hover:not(:disabled) {
+  background: #047857;
+}
+
+.btn-ioc-extract:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn-ioc-reset {
+  background: transparent;
+  color: var(--text-secondary);
+  border: 1px solid var(--border-color);
+  padding: 0.55rem 1rem;
+  border-radius: 6px;
+  font-size: 0.88rem;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s;
+}
+
+.btn-ioc-reset:hover:not(:disabled) {
+  color: var(--text-primary);
+  border-color: var(--text-secondary);
+}
+
+/* Loading */
+.ioc-loading {
+  display: flex;
+  justify-content: center;
+  padding: 1.5rem 0;
+}
+
+/* Error */
+.ioc-error {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.9rem 1rem;
+  background: rgba(239, 68, 68, 0.08);
+  border: 1px solid rgba(239, 68, 68, 0.25);
+  color: #EF4444;
+  border-radius: 6px;
+  font-size: 0.9rem;
+}
+
+/* Categories wrapper */
+.ioc-categories {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+/* Category section */
+.ioc-category {
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.ioc-category-header {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.6rem 0.9rem;
+  background: var(--bg-table-header, #1E293B);
+}
+
+.ioc-category-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* Category color dots */
+.cat-red    { background: #EF4444; }
+.cat-orange { background: #F97316; }
+.cat-yellow { background: #EAB308; }
+.cat-blue   { background: #3B82F6; }
+.cat-purple { background: #8B5CF6; }
+.cat-teal   { background: #14B8A6; }
+.cat-gray   { background: #6B7280; }
+
+.ioc-category-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  flex: 1;
+}
+
+.ioc-category-count {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: var(--bg-surface);
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--border-color);
+}
+
+/* IOC items */
+.ioc-category-items {
+  display: flex;
+  flex-direction: column;
+}
+
+.ioc-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.55rem 0.9rem;
+  border-top: 1px solid var(--border-color);
+  transition: background 0.1s;
+}
+
+.ioc-item:hover {
+  background: var(--bg-hover, rgba(255, 255, 255, 0.03));
+}
+
+.ioc-value {
+  font-family: 'Consolas', 'Fira Code', monospace;
+  font-size: 0.82rem;
+  color: var(--text-primary);
+  word-break: break-all;
+  flex: 1;
+}
+
+/* Copy button */
+.ioc-copy-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text-secondary);
+  border: 1px solid var(--border-color);
+  font-size: 15px;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all 0.15s;
+}
+
+.ioc-copy-btn:hover {
+  background: rgba(59, 130, 246, 0.1);
+  color: #3B82F6;
+  border-color: #3B82F6;
+}
+
+.ioc-copy-btn.copied {
+  background: rgba(16, 185, 129, 0.1);
+  color: #10B981;
+  border-color: #10B981;
+}
+
+/* Empty state */
+.ioc-empty {
+  text-align: center;
+  padding: 2rem;
+  color: var(--text-secondary);
+  font-style: italic;
+  font-size: 0.9rem;
+}

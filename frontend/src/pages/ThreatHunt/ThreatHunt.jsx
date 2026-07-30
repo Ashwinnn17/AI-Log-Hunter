@@ -3,9 +3,11 @@ import { HiMagnifyingGlass, HiOutlineXMark, HiOutlineExclamationTriangle } from 
 import LoadingSpinner from '../../components/LoadingSpinner/LoadingSpinner';
 import InvestigationCard from '../../components/InvestigationCard/InvestigationCard';
 import MITREPanel from '../../components/MITREPanel/MITREPanel';
+import IOCPanel from '../../components/IOCPanel/IOCPanel';
 import { useSearch } from '../../hooks/useSearch';
 import { useInvestigation } from '../../hooks/useInvestigation';
 import { useMitre } from '../../hooks/useMitre';
+import { useIOC } from '../../hooks/useIOC';
 import './ThreatHunt.css';
 
 export default function ThreatHunt() {
@@ -21,6 +23,7 @@ export default function ThreatHunt() {
 
   const investigation = useInvestigation();
   const mitre = useMitre();
+  const ioc = useIOC();
 
   // Search form state
   const [filters, setFilters] = useState({
@@ -45,6 +48,7 @@ export default function ThreatHunt() {
     e.preventDefault();
     investigation.reset();
     mitre.reset();
+    ioc.reset();
     performSearch(filters);
   };
 
@@ -61,6 +65,7 @@ export default function ThreatHunt() {
     resetSearch();
     investigation.reset();
     mitre.reset();
+    ioc.reset();
   };
 
   const handleSort = (key) => {
@@ -213,6 +218,19 @@ export default function ThreatHunt() {
               mapped={mitre.mapped}
               onMap={mitre.mapToMitre}
               onReset={mitre.reset}
+            />
+          )}
+
+          {/* IOC Extraction */}
+          {sortedResults.length > 0 && (
+            <IOCPanel
+              events={results}
+              iocs={ioc.iocs}
+              loading={ioc.loading}
+              error={ioc.error}
+              extracted={ioc.extracted}
+              onExtract={ioc.extractFromEvents}
+              onReset={ioc.reset}
             />
           )}
         </div>
