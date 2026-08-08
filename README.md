@@ -247,10 +247,4 @@ AI Log Hunter currently supports **JSON-formatted** Windows log files. The parse
 
 ---
 
-## 📄 License
 
-This project is for educational and research purposes.
-
----
-
-*Built for SOC analysts, by a security engineer.*
