@@ -92,7 +92,7 @@ export default function AISummaryPanel({ messages = [] }) {
         </div>
         <div className="ai-summary-header-text">
           <h3>AI Investigation Summary</h3>
-          <span>Powered by ThreatLens AI</span>
+          <span>Powered by AI Log Hunter</span>
         </div>
       </div>
       <div className="ai-summary-messages">

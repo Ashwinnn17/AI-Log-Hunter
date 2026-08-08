@@ -9,7 +9,6 @@ import {
   HiOutlineSparkles,
   HiOutlineChartBarSquare,
   HiOutlineDocumentText,
-  HiOutlineInformationCircle,
   HiOutlineBars3,
   HiOutlineXMark,
   HiOutlineShieldCheck,
@@ -23,7 +22,6 @@ const navItems = [
   { path: ROUTES.AI_HUNT,   label: 'AI Hunt',      icon: HiOutlineSparkles },
   { path: ROUTES.ANALYTICS, label: 'Analytics',    icon: HiOutlineChartBarSquare },
   { path: ROUTES.REPORTS,   label: 'Reports',      icon: HiOutlineDocumentText },
-  { path: ROUTES.ABOUT,     label: 'About',        icon: HiOutlineInformationCircle },
 ];
 
 export default function Sidebar({ isOpen, onToggle }) {

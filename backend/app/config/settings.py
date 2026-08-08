@@ -8,7 +8,7 @@ class Settings:
     """
     Application settings and configurations.
     """
-    PROJECT_NAME: str = "AI Threat Hunting Platform"
+    PROJECT_NAME: str = "AI Log Hunter"
     VERSION: str = "1.0.0"
     
     # CORS settings

@@ -1,6 +1,5 @@
 /* ReportCard Component */
 import {
-  HiOutlineEye,
   HiOutlineArrowDownTray,
   HiOutlineCodeBracket,
   HiOutlineTableCells,
@@ -33,9 +32,6 @@ export default function ReportCard({
         </span>
       </div>
       <div className="report-card-actions">
-        <button className="report-action-btn primary" onClick={() => onPreview?.(report.id)}>
-          <HiOutlineEye /> Preview
-        </button>
         <button className="report-action-btn" onClick={() => onDownloadPDF?.(report.id)}>
           <HiOutlineArrowDownTray /> Download PDF
         </button>

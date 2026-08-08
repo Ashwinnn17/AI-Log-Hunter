@@ -2,7 +2,7 @@
    App-wide Constants
    =================================================== */
 
-export const APP_NAME = 'ThreatLens';
+export const APP_NAME = 'AI Log Hunter';
 export const APP_TAGLINE = 'AI-Powered Windows Threat Hunting Platform';
 export const APP_VERSION = '1.0.0';
 
@@ -14,7 +14,6 @@ export const ROUTES = {
   INVESTIGATION: '/investigation',
   ANALYTICS:     '/analytics',
   REPORTS:       '/reports',
-  ABOUT:         '/about',
 };
 
 /** Severity levels used across the app */

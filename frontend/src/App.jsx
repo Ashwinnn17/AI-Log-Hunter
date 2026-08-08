@@ -9,7 +9,6 @@ import AIHunt from './pages/AIHunt/AIHunt';
 import Investigation from './pages/Investigation/Investigation';
 import Analytics from './pages/Analytics/Analytics';
 import Reports from './pages/Reports/Reports';
-import About from './pages/About/About';
 import { ROUTES } from './utils/constants';
 
 export default function App() {
@@ -23,7 +22,6 @@ export default function App() {
           <Route path={ROUTES.INVESTIGATION} element={<Investigation />} />
           <Route path={ROUTES.ANALYTICS}     element={<Analytics />} />
           <Route path={ROUTES.REPORTS}       element={<Reports />} />
-          <Route path={ROUTES.ABOUT}         element={<About />} />
         </Route>
       </Routes>
     </BrowserRouter>

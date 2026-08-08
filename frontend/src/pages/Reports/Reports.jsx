@@ -36,7 +36,6 @@ export default function Reports() {
           <ReportCard
             key={report.id}
             report={report}
-            onPreview={() => alert(`Preview: ${report.title}`)}
             onDownloadPDF={() => handleDownloadPDF(report.id)}
             onExportJSON={() => handleExportJSON(report.id)}
             onExportCSV={() => handleExportCSV(report.id)}
