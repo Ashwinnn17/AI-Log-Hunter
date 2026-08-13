@@ -11,8 +11,8 @@ AI Log Hunter is a full-stack security operations platform that enables SOC anal
 - **Upload** Windows Event Log (`.json`) files and ingest them into Elasticsearch
 - **Hunt** for threats using structured filters or natural-language AI queries
 - **Investigate** events with AI-generated summaries, MITRE ATT&CK mappings, and IOC extraction
-- **Visualise** telemetry with interactive analytics dashboards
-- **Export** findings as PDF, JSON, or CSV reports
+- **Visualise** telemetry with interactive analytics dashboards powered by live Elasticsearch aggregations
+- **Export** findings as PDF, JSON, or CSV reports auto-generated from every search session
 
 All AI inference runs **100% locally** via Ollama — no data leaves your machine.
 
@@ -44,11 +44,11 @@ All AI inference runs **100% locally** via Ollama — no data leaves your machin
 | 📂 **Log Upload** | Drag-and-drop JSON log ingestion with automatic log type detection (Windows Security / Sysmon) |
 | 🔍 **Threat Hunt** | Structured search by process name, event ID, username, computer, provider, and time range |
 | 🤖 **AI Hunt** | Natural language queries translated to Elasticsearch DSL via LLaMA 3.1 running locally on Ollama |
-| 🧠 **AI Investigation** | AI-generated threat investigation summaries with risk level assessment |
-| 🛡️ **MITRE ATT&CK** | Automatic technique mapping from search results to the MITRE ATT&CK framework |
-| 🔎 **IOC Extraction** | Automated extraction of IPs, domains, URLs, and file hashes from log events |
-| 📊 **Analytics** | Interactive dashboards: Event ID distribution, top processes, top users, events over time, severity donut |
-| 📄 **Reports** | Download PDF reports and export findings as JSON or CSV |
+| 🧠 **AI Investigation** | AI-generated threat investigation summaries with risk level assessment (Low / Medium / High) |
+| 🛡️ **MITRE ATT&CK** | Deterministic technique mapping from search results to the MITRE ATT&CK framework (no LLM required) |
+| 🔎 **IOC Extraction** | Automated regex-based extraction of IPs, domains, URLs, file hashes, registry keys, and executables |
+| 📊 **Analytics** | Live Elasticsearch aggregation dashboards: event ID distribution, top processes, top users, events over time, severity donut |
+| 📄 **Reports** | Reports auto-generated on every search. Export as PDF, JSON, or CSV with a single click |
 
 ---
 
@@ -70,8 +70,8 @@ All AI inference runs **100% locally** via Ollama — no data leaves your machin
 |---|---|
 | FastAPI | REST API framework |
 | Uvicorn | ASGI server |
-| Elasticsearch (Python client) | Log storage and full-text search |
-| Ollama + LLaMA 3.1 8B | Local AI inference for natural-language queries & investigation |
+| Elasticsearch (Python client) | Log storage, full-text search, and aggregations |
+| Ollama + LLaMA 3.1 8B | Local AI inference for natural-language queries & investigation summaries |
 | httpx | Async HTTP client for Ollama communication |
 | Pydantic | Request/response schema validation |
 
@@ -98,8 +98,8 @@ ollama pull llama3.1:8b
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/your-username/AI Log Hunter.git
-cd AI Log Hunter
+git clone https://github.com/Ashwinnn17/AI-Log-Hunter.git
+cd AI-Log-Hunter
 ```
 
 ### 2. Start the Backend
@@ -149,28 +149,33 @@ The app will be available at `http://localhost:5173`.
 | `GET` | `/health` | Health check |
 | `POST` | `/upload` | Upload and ingest a JSON log file |
 | `POST` | `/search` | Structured search with filters |
-| `POST` | `/ai-search` | Natural language search via Ollama |
-| `POST` | `/investigate` | AI-generated investigation summary |
-| `POST` | `/mitre` | Map events to MITRE ATT&CK techniques |
-| `POST` | `/ioc/extract` | Extract IOCs from events |
-| `GET` | `/analytics` | Aggregated analytics data |
-| `GET` | `/reports` | List all generated reports |
+| `POST` | `/ai/search` | Natural language search via Ollama |
+| `POST` | `/ai/investigation` | AI-generated investigation summary |
+| `POST` | `/ai/mitre` | Map events to MITRE ATT&CK techniques |
+| `POST` | `/ai/iocs` | Extract IOCs from events |
+| `GET` | `/analytics` | Live aggregated analytics from Elasticsearch |
+| `GET` | `/reports` | List all auto-generated reports |
+| `GET` | `/reports/{id}/export/json` | Export a report as JSON |
+| `GET` | `/reports/{id}/export/csv` | Export a report as CSV |
+| `GET` | `/reports/{id}/download/pdf` | Download a report as PDF |
 
 ---
 
 ## 📁 Project Structure
 
 ```
-AI Log Hunter/
+AI-Log-Hunter/
 ├── backend/
 │   └── app/
 │       ├── api/                  # Route handlers
 │       │   ├── upload.py
 │       │   ├── search.py
-│       │   ├── ai_search.py
-│       │   ├── investigation.py
-│       │   ├── mitre.py
-│       │   ├── ioc.py
+│       │   ├── ai.py             # /ai/search endpoint
+│       │   ├── investigation.py  # /ai/investigation endpoint
+│       │   ├── mitre.py          # /ai/mitre endpoint
+│       │   ├── ioc.py            # /ai/iocs endpoint
+│       │   ├── analytics.py      # /analytics endpoint
+│       │   ├── reports.py        # /reports endpoints
 │       │   └── router.py
 │       ├── config/               # App settings (Elasticsearch, Ollama)
 │       ├── schemas/              # Pydantic request/response models
@@ -181,6 +186,8 @@ AI Log Hunter/
 │       │   ├── ioc_service.py
 │       │   ├── mitre_service.py
 │       │   ├── search_service.py
+│       │   ├── analytics_service.py
+│       │   ├── reports_service.py
 │       │   └── upload_service.py
 │       └── main.py
 │
@@ -203,8 +210,9 @@ AI Log Hunter/
         │   ├── Analytics/
         │   └── Reports/
         ├── hooks/                # Custom React hooks (API calls)
+        ├── services/             # Axios service layer (one file per feature)
         ├── css/                  # Global styles and CSS variables
-        └── utils/                # Constants, helpers, mock data
+        └── utils/                # Constants, helpers, mock data (fallback)
 ```
 
 ---
@@ -244,7 +252,3 @@ AI Log Hunter currently supports **JSON-formatted** Windows log files. The parse
 - All AI inference is performed **locally** via Ollama. No log data is sent to external APIs.
 - This is a development-grade application. For production deployments, add authentication, HTTPS, and proper Elasticsearch security.
 - Do **not** expose the backend port publicly without a reverse proxy and authentication layer.
-
----
-
-

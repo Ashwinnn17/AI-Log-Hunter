@@ -13,6 +13,7 @@ from app.schemas.search import SearchRequest, SearchResponse
 from app.services.ai.ollama_service import query_ollama
 from app.services.ai.query_normalizer import query_normalizer
 from app.services.search_service import execute_search
+from app.services import reports_service
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
@@ -139,7 +140,20 @@ async def ai_search(request: AISearchRequest):
             detail="An unexpected error occurred during search."
         ) from None
 
-    # ── Step 6: Log and Return ───────────────────────────────────────────────
+    # ── Step 6: Auto-save Report ─────────────────────────────────────────────
+    if result.events:
+        reports_service.save_report(
+            title=f"AI Hunt — {request.query[:60]}",
+            description=(
+                f"AI-powered search for: \"{request.query}\". "
+                f"Returned {result.total_results} event(s)."
+            ),
+            report_type="AI Hunt",
+            events=[e.model_dump() for e in result.events],
+            query_description=request.query,
+        )
+
+    # ── Step 7: Log and Return ────────────────────────────────────────────────
     _log_ai_search(
         original_query=request.query,
         ai_response=raw_filters.model_dump(),

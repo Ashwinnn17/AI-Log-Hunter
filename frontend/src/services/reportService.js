@@ -1,8 +1,24 @@
 /* ===================================================
-   Report Service — placeholder API calls for reports
+   Report Service — API calls for the Reports feature
    =================================================== */
 import api from './api';
 import { mockReports } from '../utils/mockData';
+
+/**
+ * Trigger a browser file download from a Blob.
+ * @param {Blob} blob
+ * @param {string} filename
+ */
+function _triggerDownload(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
 
 /**
  * Get all reports.
@@ -11,7 +27,8 @@ import { mockReports } from '../utils/mockData';
 export async function getReports() {
   try {
     const response = await api.get('/reports');
-    return response.data;
+    // Backend returns { reports: [...], total: N }
+    return response.data.reports ?? response.data;
   } catch {
     return mockReports;
   }
@@ -32,43 +49,59 @@ export async function getReportById(reportId) {
 }
 
 /**
- * Download report as PDF (placeholder).
+ * Download report as PDF.
  * @param {string} reportId
  */
 export async function downloadReportPDF(reportId) {
   try {
-    const response = await api.get(`/reports/${reportId}/download/pdf`, { responseType: 'blob' });
-    return response.data;
-  } catch {
-    console.log('[Mock] Downloading PDF for report:', reportId);
-    alert('PDF download is a placeholder. Backend not connected.');
+    const response = await api.get(`/reports/${reportId}/download/pdf`, {
+      responseType: 'blob',
+    });
+    _triggerDownload(
+      new Blob([response.data], { type: 'application/pdf' }),
+      `report-${reportId}.pdf`
+    );
+  } catch (err) {
+    console.error('[reportService] PDF download failed:', err?.message);
+    throw new Error('PDF download failed. Is the backend running?');
   }
 }
 
 /**
- * Export report as JSON (placeholder).
+ * Export report as JSON.
  * @param {string} reportId
  */
 export async function exportReportJSON(reportId) {
   try {
-    const response = await api.get(`/reports/${reportId}/export/json`);
-    return response.data;
-  } catch {
-    console.log('[Mock] Exporting JSON for report:', reportId);
-    alert('JSON export is a placeholder. Backend not connected.');
+    const response = await api.get(`/reports/${reportId}/export/json`, {
+      responseType: 'blob',
+    });
+    _triggerDownload(
+      new Blob([response.data], { type: 'application/json' }),
+      `report-${reportId}.json`
+    );
+  } catch (err) {
+    console.error('[reportService] JSON export failed:', err?.message);
+    throw new Error('JSON export failed. Is the backend running?');
   }
 }
 
 /**
- * Export report as CSV (placeholder).
+ * Export report as CSV.
  * @param {string} reportId
  */
 export async function exportReportCSV(reportId) {
   try {
-    const response = await api.get(`/reports/${reportId}/export/csv`);
-    return response.data;
-  } catch {
-    console.log('[Mock] Exporting CSV for report:', reportId);
-    alert('CSV export is a placeholder. Backend not connected.');
+    const response = await api.get(`/reports/${reportId}/export/csv`, {
+      responseType: 'blob',
+    });
+    _triggerDownload(
+      new Blob([response.data], { type: 'text/csv' }),
+      `report-${reportId}.csv`
+    );
+  } catch (err) {
+    console.error('[reportService] CSV export failed:', err?.message);
+    throw new Error('CSV export failed. Is the backend running?');
   }
 }
+

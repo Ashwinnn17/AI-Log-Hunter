@@ -2,6 +2,7 @@
    useAnalytics — Custom hook for analytics data
    =================================================== */
 import { useState, useCallback } from 'react';
+import api from '../services/api';
 import { analyticsData } from '../utils/mockData';
 
 export function useAnalytics() {
@@ -9,17 +10,17 @@ export function useAnalytics() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
-  /** Fetch analytics data */
+  /** Fetch analytics data from the backend, fall back to mock on failure */
   const fetchAnalytics = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      // In production, this would call an API endpoint
-      // For now, simulate async loading with mock data
-      await new Promise((resolve) => setTimeout(resolve, 500));
-      setData(analyticsData);
+      const response = await api.get('/analytics');
+      setData(response.data);
     } catch (err) {
-      setError(err.message);
+      console.warn('[useAnalytics] Backend unavailable — using mock data.', err?.message);
+      // Graceful fallback: use mock data so the dashboard still renders
+      setData(analyticsData);
     } finally {
       setLoading(false);
     }
@@ -32,3 +33,4 @@ export function useAnalytics() {
     fetchAnalytics,
   };
 }
+
