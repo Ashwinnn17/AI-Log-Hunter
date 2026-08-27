@@ -1,8 +1,5 @@
-/* ===================================================
-   useReports — Custom hook for report management
-   =================================================== */
 import { useState, useCallback } from 'react';
-import { getReports, downloadReportPDF, exportReportJSON, exportReportCSV } from '../services/reportService';
+import { getReports, exportReportJSON, exportReportCSV } from '../services/reportService';
 
 export function useReports() {
   const [reports, setReports] = useState([]);
@@ -23,11 +20,6 @@ export function useReports() {
     }
   }, []);
 
-  /** Download a report as PDF */
-  const handleDownloadPDF = useCallback(async (reportId) => {
-    await downloadReportPDF(reportId);
-  }, []);
-
   /** Export a report as JSON */
   const handleExportJSON = useCallback(async (reportId) => {
     await exportReportJSON(reportId);
@@ -43,7 +35,6 @@ export function useReports() {
     loading,
     error,
     fetchReports,
-    handleDownloadPDF,
     handleExportJSON,
     handleExportCSV,
   };

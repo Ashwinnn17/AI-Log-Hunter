@@ -5,21 +5,29 @@
 import { useState, useCallback } from 'react';
 import { uploadLogFile, getUploadErrorMessage } from '../services/uploadService';
 
+const UPLOAD_CACHE_KEY = 'ai_log_hunter_last_upload';
+
 export function useUpload() {
   /* ---- State ---- */
   const [selectedFile, setSelectedFile] = useState(null);
   const [uploading, setUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
-  const [uploadResult, setUploadResult] = useState(null);
+  const [uploadResult, setUploadResult] = useState(() => {
+    try {
+      const cached = sessionStorage.getItem(UPLOAD_CACHE_KEY);
+      return cached ? JSON.parse(cached) : null;
+    } catch {
+      return null;
+    }
+  });
   const [error, setError] = useState(null);
 
   /**
    * Set the file the user selected (via browse or drag-drop).
-   * Clears any previous result or error.
+   * Clears any previous error.
    */
   const selectFile = useCallback((file) => {
     setSelectedFile(file);
-    setUploadResult(null);
     setError(null);
     setUploadProgress(0);
   }, []);
@@ -44,7 +52,12 @@ export function useUpload() {
         setUploadProgress(percent);
       });
       setUploadResult(result);
-      setSelectedFile(null);  // Clear the selected file after success
+      try {
+        sessionStorage.setItem(UPLOAD_CACHE_KEY, JSON.stringify(result));
+      } catch (e) {
+        console.warn('Failed to cache upload result:', e);
+      }
+      setSelectedFile(null); // Clear the selected file after success
     } catch (err) {
       const message = getUploadErrorMessage(err);
       setError(message);
@@ -62,6 +75,11 @@ export function useUpload() {
     setUploadProgress(0);
     setUploadResult(null);
     setError(null);
+    try {
+      sessionStorage.removeItem(UPLOAD_CACHE_KEY);
+    } catch (e) {
+      console.warn('Failed to clear cached upload result:', e);
+    }
   }, []);
 
   return {

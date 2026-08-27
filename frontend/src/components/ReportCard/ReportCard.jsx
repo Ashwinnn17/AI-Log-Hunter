@@ -11,7 +11,6 @@ import './ReportCard.css';
 export default function ReportCard({
   report,
   onPreview,
-  onDownloadPDF,
   onExportJSON,
   onExportCSV,
   delay = 0,
@@ -32,9 +31,6 @@ export default function ReportCard({
         </span>
       </div>
       <div className="report-card-actions">
-        <button className="report-action-btn" onClick={() => onDownloadPDF?.(report.id)}>
-          <HiOutlineArrowDownTray /> Download PDF
-        </button>
         <button className="report-action-btn" onClick={() => onExportJSON?.(report.id)}>
           <HiOutlineCodeBracket /> Export JSON
         </button>

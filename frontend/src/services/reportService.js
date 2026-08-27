@@ -2,7 +2,12 @@
    Report Service — API calls for the Reports feature
    =================================================== */
 import api from './api';
+import axios from 'axios';
 import { mockReports } from '../utils/mockData';
+
+// Base URL shared with the api instance
+const BASE_URL = 'http://localhost:8000';
+
 
 /**
  * Trigger a browser file download from a Blob.
@@ -45,25 +50,6 @@ export async function getReportById(reportId) {
     return response.data;
   } catch {
     return mockReports.find((r) => r.id === reportId) || mockReports[0];
-  }
-}
-
-/**
- * Download report as PDF.
- * @param {string} reportId
- */
-export async function downloadReportPDF(reportId) {
-  try {
-    const response = await api.get(`/reports/${reportId}/download/pdf`, {
-      responseType: 'blob',
-    });
-    _triggerDownload(
-      new Blob([response.data], { type: 'application/pdf' }),
-      `report-${reportId}.pdf`
-    );
-  } catch (err) {
-    console.error('[reportService] PDF download failed:', err?.message);
-    throw new Error('PDF download failed. Is the backend running?');
   }
 }
 

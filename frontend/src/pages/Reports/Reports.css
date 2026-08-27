@@ -19,6 +19,56 @@
   gap: var(--space-5);
 }
 
+/* Reports Empty State Actions */
+.reports-empty-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  margin-top: var(--space-8);
+}
+
+.reports-empty-actions {
+  display: flex;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.reports-cta-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 10px 18px;
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.reports-cta-btn.primary {
+  background: var(--color-primary, #3b82f6);
+  color: #fff;
+}
+
+.reports-cta-btn.primary:hover {
+  background: #2563eb;
+  transform: translateY(-1px);
+}
+
+.reports-cta-btn.secondary {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--color-text-primary, #f8fafc);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.reports-cta-btn.secondary:hover {
+  background: rgba(255, 255, 255, 0.12);
+  transform: translateY(-1px);
+}
+
 @media (max-width: 520px) {
   .reports-grid {
     grid-template-columns: 1fr;

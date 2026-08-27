@@ -7,7 +7,9 @@ GET  /reports/{report_id}/download/pdf  — Download report as a text-PDF.
 """
 import logging
 
+# pyrefly: ignore [missing-import]
 from fastapi import APIRouter, HTTPException, status
+# pyrefly: ignore [missing-import]
 from fastapi.responses import Response, JSONResponse
 
 from app.schemas.reports import ReportsListResponse

@@ -2,7 +2,7 @@
 Reports Service.
 Maintains an in-memory store of reports that are auto-generated
 whenever a search or AI-search is executed successfully.
-Supports listing, JSON export, CSV export, and text-based PDF export.
+Supports listing, JSON export, CSV export, and PDF export.
 """
 import csv
 import io
@@ -50,7 +50,7 @@ def save_report(
     )
 
     _STORE[report_id] = {"meta": meta, "events": events}
-    logger.info(f"[Reports] Saved report '{report_id}' — {len(events)} event(s).")
+    logger.info(f"[Reports] Saved report '{report_id}' - {len(events)} event(s).")
     return meta
 
 
@@ -109,11 +109,116 @@ def export_as_csv(report_id: str) -> Optional[str]:
     return output.getvalue()
 
 
+# ── PDF generation ─────────────────────────────────────────────────────────────
+
+def _build_minimal_pdf(lines: list[str]) -> bytes:
+    """
+    Build a syntactically valid minimal PDF from a list of text lines.
+    Uses only Python stdlib — no external dependencies.
+    Returns bytes that begin with the required PDF magic bytes: %PDF-1.4
+
+    Structure:
+      Object 1 — Catalog
+      Object 2 — Pages tree
+      Object 3 — Page (Letter, 612x792 pts)
+      Object 4 — Font (Courier Type1, always available in PDF readers)
+      Object 5 — Content stream with one Td/Tj pair per text line
+      xref table + trailer
+    """
+
+    # Escape PDF string literal special characters
+    def _esc(text: str) -> str:
+        return (
+            text
+            .replace("\\", "\\\\")
+            .replace("(", "\\(")
+            .replace(")", "\\)")
+        )
+
+    # ── Content stream ──────────────────────────────────────────────────────
+    FONT_SIZE = 9
+    LINE_HEIGHT = 12   # points between baselines
+    MARGIN_LEFT = 30
+    START_Y = 760      # y-coordinate of first text line on page
+
+    ops: list[str] = [
+        "BT",
+        f"/F1 {FONT_SIZE} Tf",
+        f"{MARGIN_LEFT} {START_Y} Td",
+    ]
+    first = True
+    for line in lines:
+        if first:
+            first = False
+        else:
+            ops.append(f"0 -{LINE_HEIGHT} Td")
+        ops.append(f"({_esc(line)}) Tj")
+    ops.append("ET")
+
+    stream_content: bytes = "\n".join(ops).encode("latin-1")
+    stream_len = len(stream_content)
+
+    # ── PDF objects ─────────────────────────────────────────────────────────
+    obj1 = b"1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n"
+    obj2 = b"2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n"
+    obj3 = (
+        b"3 0 obj\n"
+        b"<< /Type /Page /Parent 2 0 R\n"
+        b"   /MediaBox [0 0 612 792]\n"
+        b"   /Resources << /Font << /F1 4 0 R >> >>\n"
+        b"   /Contents 5 0 R\n"
+        b">>\nendobj\n"
+    )
+    obj4 = b"4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>\nendobj\n"
+    obj5_head = f"5 0 obj\n<< /Length {stream_len} >>\nstream\n".encode("latin-1")
+    obj5_tail = b"\nendstream\nendobj\n"
+
+    # ── Assemble body, tracking byte offsets for xref ───────────────────────
+    # The binary comment after the header marks the file as binary (required by
+    # the PDF spec so that transfer agents don't mangle it as text).
+    header = b"%PDF-1.4\n%\xe2\xe3\xcf\xd3\n"
+    body = header
+    offsets: list[int] = []
+
+    offsets.append(len(body))   # obj 1
+    body += obj1
+    offsets.append(len(body))   # obj 2
+    body += obj2
+    offsets.append(len(body))   # obj 3
+    body += obj3
+    offsets.append(len(body))   # obj 4
+    body += obj4
+    offsets.append(len(body))   # obj 5
+    body += obj5_head + stream_content + obj5_tail
+
+    xref_offset = len(body)
+    num_objects = 5
+
+    # ── Cross-reference table ────────────────────────────────────────────────
+    xref_lines: list[bytes] = [
+        b"xref\n",
+        f"0 {num_objects + 1}\n".encode(),
+        b"0000000000 65535 f \n",  # free entry for object 0
+    ]
+    for off in offsets:
+        xref_lines.append(f"{off:010d} 00000 n \n".encode())
+
+    # ── Trailer ──────────────────────────────────────────────────────────────
+    trailer = (
+        f"trailer\n<< /Size {num_objects + 1} /Root 1 0 R >>\n"
+        f"startxref\n{xref_offset}\n"
+        f"%%EOF\n"
+    ).encode("latin-1")
+
+    return body + b"".join(xref_lines) + trailer
+
+
 def export_as_text_pdf(report_id: str) -> Optional[bytes]:
     """
-    Generate a minimal plain-text report file returned with a PDF content-type.
-    No external dependencies required.
-    Returns raw bytes, or None if the report does not exist.
+    Generate a real, minimal PDF document from a stored report.
+    Uses only Python stdlib — no external PDF library required.
+    Returns valid PDF bytes starting with %PDF-1.4, or None if the report
+    does not exist.
     """
     entry = _STORE.get(report_id)
     if not entry:
@@ -122,9 +227,9 @@ def export_as_text_pdf(report_id: str) -> Optional[bytes]:
     meta: ReportMeta = entry["meta"]
     events = entry["events"]
 
-    lines = [
+    lines: list[str] = [
         "=" * 72,
-        f"  AI LOG HUNTER — THREAT HUNTING REPORT",
+        "  AI LOG HUNTER - THREAT HUNTING REPORT",
         "=" * 72,
         "",
         f"  Report ID   : {meta.id}",
@@ -146,7 +251,10 @@ def export_as_text_pdf(report_id: str) -> Optional[bytes]:
         lines.append(f"  [{i}]")
         for k, v in event.items():
             if v is not None:
-                lines.append(f"    {k:<22}: {v}")
+                # Strip non-ASCII so the PDF content stream stays valid latin-1
+                safe_v = str(v).encode("ascii", errors="replace").decode("ascii")
+                safe_k = str(k).encode("ascii", errors="replace").decode("ascii")
+                lines.append(f"    {safe_k:<22}: {safe_v}")
         lines.append("")
 
     lines += [
@@ -155,4 +263,9 @@ def export_as_text_pdf(report_id: str) -> Optional[bytes]:
         "=" * 72,
     ]
 
-    return "\n".join(lines).encode("utf-8")
+    pdf_bytes = _build_minimal_pdf(lines)
+    logger.info(
+        "[Reports] PDF generated for '%s' — %d bytes, header: %r",
+        report_id, len(pdf_bytes), pdf_bytes[:8],
+    )
+    return pdf_bytes

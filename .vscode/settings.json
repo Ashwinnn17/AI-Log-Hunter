@@ -1,7 +1,0 @@
-{
-    "python.defaultInterpreterPath": "c:\\Users\\ashwi\\OneDrive\\Documents\\VSCODE\\AntiGrav\\Project\\backend\\venv\\Scripts\\python.exe",
-    "python.analysis.extraPaths": [
-        "c:\\Users\\ashwi\\OneDrive\\Documents\\VSCODE\\AntiGrav\\Project\\backend"
-    ],
-    "python.terminal.activateEnvironment": true
-}

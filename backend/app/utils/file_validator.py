@@ -79,6 +79,7 @@ def validate_file_size(content: bytes) -> Tuple[bool, str]:
 def validate_json_content(content: bytes) -> Tuple[bool, str, any]:
     """
     Attempt to parse the file content as valid JSON.
+    Gracefully handles UTF-8, UTF-8 with BOM (utf-8-sig), and UTF-16 encodings.
 
     Args:
         content: Raw bytes of the uploaded file.
@@ -86,17 +87,16 @@ def validate_json_content(content: bytes) -> Tuple[bool, str, any]:
     Returns:
         Tuple of (is_valid, error_message, parsed_data).
     """
-    try:
-        decoded = content.decode("utf-8")
-    except UnicodeDecodeError:
-        return False, "File is not valid UTF-8 encoded text.", None
+    # Try common encodings in order of likelihood
+    for encoding in ["utf-8-sig", "utf-8", "utf-16", "utf-16-le", "latin-1"]:
+        try:
+            decoded = content.decode(encoding)
+            parsed = json.loads(decoded)
+            return True, "", parsed
+        except (UnicodeDecodeError, json.JSONDecodeError, ValueError):
+            continue
 
-    try:
-        parsed = json.loads(decoded)
-    except json.JSONDecodeError as e:
-        return False, f"Invalid JSON: {str(e)}", None
-
-    return True, "", parsed
+    return False, "File is not valid JSON or uses an unsupported text encoding.", None
 
 
 async def validate_upload(file: UploadFile) -> Tuple[bool, str, any]:
